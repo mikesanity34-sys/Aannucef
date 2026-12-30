@@ -1,0 +1,41 @@
+name: Crack-Life Android
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      gamedir:
+        description: Telefondaki mod klasoru
+        default: CLAnniversary
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Zip'i ac
+        run: unzip -q CrackLife-Android-source.zip
+
+      - name: Mod klasorunu ayarla
+        env:
+          GAMEDIR: ${{ inputs.gamedir || 'CLAnniversary' }}
+        run: |
+          cd cracklife/android/app/src/main
+          sed -i "s/CLAnniversary/$GAMEDIR/g" AndroidManifest.xml java/su/xash/hlsdk/MainActivity.java
+
+      - name: APK derle
+        run: |
+          cd cracklife/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrackLife-APK
+          path: cracklife/android/app/build/outputs/apk/debug/*.apk
